@@ -58,10 +58,9 @@ pip install -r requirements.txt
 
 We use the MOSEK solver for undirected graph optimization problems. To use MOSEK, you need to obtain a license:
 
-1. Apply for a MOSEK license (free for academic use)
-2. Follow the installation instructions at: https://docs.mosek.com/latest/licensing/quickstart.html#local
+To apply for a MOSEK license (free for academic use), please follow the instructions at: https://docs.mosek.com/latest/licensing/quickstart.html#local
 
-**Alternative**: If you cannot obtain a MOSEK license, you can use the SCIP solver instead, as donein our [Colab notebook]((https://colab.research.google.com/drive/1Yj932UFv5lU7WceqZ8KlS83U1jrqY4u6?usp=sharing)).
+**Alternative**: If you cannot obtain a MOSEK license, you can use the SCIP solver instead, as shown in our [Colab notebook]((https://colab.research.google.com/drive/1Yj932UFv5lU7WceqZ8KlS83U1jrqY4u6?usp=sharing)).
 
 
 
