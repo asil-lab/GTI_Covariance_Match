@@ -4,10 +4,12 @@ from scipy.linalg import expm, logm
 from numpy.linalg import det
 from joblib import Parallel, delayed
 import time
+import multiprocessing
 
+cpu_threads = multiprocessing.cpu_count()
 
 # Global constant for Huber loss threshold
-DELTA = 5e-2
+DELTA = 4e-2
 
 
 def unitarize(U):
@@ -93,28 +95,6 @@ def cost_fun2(U, P1, P2, beta):
     return term2
 
 
-def top_distinct_unitary(W_ks_final, costs):
-    """Select distinct unitary matrices based on cost and distance threshold."""
-    inds = np.argsort(costs)
-
-    def dist_unitary(U, U_list):
-        if len(U_list) == 0:
-            return 999
-        dists = []
-        for U_i in U_list:
-            dists.append(np.linalg.norm(U_i-U, 'fro')**2)
-        return np.min(dists)
-
-    candidates = []
-    candidates_idx = []
-    for i in inds:
-        if dist_unitary(W_ks_final[i], candidates) > 0.2:
-            candidates.append(W_ks_final[i])
-            candidates_idx.append(i)
-        if len(candidates) >= 100:
-            break
-    
-    return candidates_idx
 
 def top_distinct_unitary(W_ks_final, costs):
     inds = np.argsort(costs)
@@ -136,6 +116,30 @@ def top_distinct_unitary(W_ks_final, costs):
             candidates.append(W_ks_final[i])
             candidates_idx.append(i)
         if len(candidates) >= 100:
+            break
+    
+    return candidates_idx
+def top_distinct_unitary(W_ks_final, costs):
+    inds = np.argsort(costs)
+    # inds = inds[:50]
+
+    def dist_unitary(U, U_list):
+        if len(U_list) == 0:
+            return 999
+        dists = []
+        for U_i in U_list:
+            dists.append(np.linalg.norm(U_i-U, 'fro')**2)
+        return np.min(dists)
+
+    candidates = []
+    candidates_idx = []
+    for i in inds:
+        if dist_unitary(W_ks_final[i], candidates) > 1:
+        # if True:
+            candidates.append(W_ks_final[i])
+            candidates_idx.append(i)
+        # if len(candidates) >= 100:
+        if len(candidates) >= cpu_threads:
             break
     
     return candidates_idx
@@ -189,7 +193,7 @@ def single_run(i_try, N, alpha, max_iter, P1, P2, S, I, V_true,
         patience = 50
         mu = 0.1e-2
         last_scale = 1/5
-        delta = 1e-6
+        delta = 1e-7
     
     for k in range(max_iter):
         mu *= decay

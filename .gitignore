@@ -1,0 +1,6 @@
+# ignore cache file in utils/__pycache__
+utils/__pycache__/
+# notes about env setup
+env.ipynb
+# data file
+data/

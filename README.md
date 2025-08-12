@@ -13,7 +13,6 @@ This repository contains the implementation of Graph Topology Identification Bas
 
 
 
-
 ## Environment Setup
 
 TBD
@@ -27,7 +26,7 @@ TBD
 To quickly familiarize yourself with our approach, please refer to the following notebook:
 
 ```
-quick_start.ipynb
+quick_start_covmatch.ipynb
 ```
 
 It provides an overview of the core concepts and demonstrates the basic usage of our methods.
