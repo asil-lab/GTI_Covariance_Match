@@ -2,5 +2,6 @@
 utils/__pycache__/
 # notes about env setup
 env.ipynb
+env_test.ipynb
 # data file
 data/

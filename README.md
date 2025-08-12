@@ -9,7 +9,7 @@ This repository contains the implementation of Graph Topology Identification Bas
 - [ ] env setup
 - [ ] code for general case
 - [ ] citation of other code repo
-
+- [ ] run all code
 
 
 

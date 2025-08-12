@@ -1,0 +1,9 @@
+cvxpy
+joblib
+matplotlib
+networkx
+numpy
+scipy
+PySCIPOpt
+mosek
+igraph
