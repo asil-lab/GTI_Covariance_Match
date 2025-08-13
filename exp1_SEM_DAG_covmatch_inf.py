@@ -65,7 +65,7 @@ def run_experiment():
     out_dir.mkdir(parents=True, exist_ok=True)
     # Select which graph sizes to run
     run_graph_Ns = [20, 40, 60, 80, 100]
-    run_graph_Ns = [100]
+    # run_graph_Ns = [100]
     
 
     for graph_i in range(num_graph_per_example):
@@ -227,11 +227,12 @@ def run_experiment():
                 print(f"Number of candidates = {len(candidate_Wk_list)}")
 
                 # Check for improvement
-                if (best_cost - best_cost_new)/best_cost > 1e-3:
+                if (best_cost - best_cost_new)> 1e-4:
                     print("Better solution found")
                     best_cost = best_cost_new
                     max_counter = 0
                     W_k_trace.append(candidate_Wk_list[0])
+                    best_err = best_err_new
                 else:
                     max_counter += 1
 
@@ -299,6 +300,7 @@ def run_experiment():
                 W_k_trace=W_k_trace,
                 all_outer_loop_data=all_outer_loop_data,
                 best_cost=best_cost,
+                nse = best_err,
             )
 
             with open(save_name, 'wb') as f:

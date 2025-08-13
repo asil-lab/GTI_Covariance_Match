@@ -9,7 +9,7 @@ import multiprocessing
 cpu_threads = multiprocessing.cpu_count()
 
 # Global constant for Huber loss threshold
-DELTA = 4e-2
+DELTA = 2e-2
 
 
 def unitarize(U):
@@ -134,7 +134,8 @@ def top_distinct_unitary(W_ks_final, costs):
     candidates = []
     candidates_idx = []
     for i in inds:
-        if dist_unitary(W_ks_final[i], candidates) > 1:
+        # if dist_unitary(W_ks_final[i], candidates) > 1:
+        if dist_unitary(W_ks_final[i], candidates) > 0.3:
         # if True:
             candidates.append(W_ks_final[i])
             candidates_idx.append(i)

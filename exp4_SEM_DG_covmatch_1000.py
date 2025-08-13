@@ -61,7 +61,7 @@ def run_experiment():
     DATA_DIR = Path(f"data/{experiment_name}")
     out_dir = Path(f"results/{experiment_name}/{method}")
     os.makedirs(out_dir, exist_ok=True)
-    
+    out_dir.mkdir(parents=True, exist_ok=True)
     # Select which graph sizes to run
     run_graph_Ns = [20, 40, 60, 80, 100]
     # run_graph_Ns = [100]
@@ -69,31 +69,33 @@ def run_experiment():
     for graph_i in range(num_graph_per_example):
         
         for idx, (N, M) in enumerate(zip(Ns, Ms)):
+
+            if N not in run_graph_Ns:
+                continue
+            
             print(f"\n------------------------")
             print(f"  Now running N={N}, M={M}")
             print(f"------------------------\n")
-
             # Create subdirectory for this (N,M) pair
             # nm_subdir = os.path.join(out_dir, f"N_{N}_M_{M}")
             # os.makedirs(nm_subdir, exist_ok=True)
             num_outer_loops = num_outer_loops_list[idx]
-            if N not in run_graph_Ns:
-                continue
             using_huber = True
             normalize_grad = True
             if_special_graph = False
             
             # if if_override is False:
-            #     existing_files = os.listdir(nm_subdir)
+            #     existing_files = os.listdir(out_dir)
             #     i_largest = max(
             #         [int(f.split('_')[1].split('.')[0]) for f in existing_files]
             #     ) if existing_files else -1
             #     graph_i = i_largest + 1
 
             if regen_graphs:
-                # Load data from previously generated DAG_1000 files
-                # data_file = f"data/dag_1000/N{N}_M{M}_exp{graph_i}_train.pkl"
-                # data_file = DATA_DIR / f"N{N}_M{M}_exp{graph_i}_test.pkl"
+                # Load data from previously generated DAG_inf files
+                # data_file = from pathlib import Pathf"data/dag_inf/N{N}_M{M}_exp{graph_i}_train.pkl"
+                data_file = DATA_DIR / f"N{N}_M{M}_exp{graph_i}_test.pkl"
+
                 # try:
                 #     with open(data_file, 'rb') as f:
                 #         dag_data = pickle.load(f)
@@ -104,9 +106,11 @@ def run_experiment():
                 # except FileNotFoundError:
                 #     print(f"Warning: Could not find {data_file}, generating new graph")
                 #     # Fallback to original generation if file not found
+                #     S, _G = gen_dg(N, M, mode='DG_real')
+                #     S = np.array(S, dtype=float)
                 S, _G = gen_dg(N, M, mode='DG_real')
-                S = np.array(S, dtype=float)
-                
+                S = np.array(S, dtype=float)            
+            
             I = np.eye(N)
 
             # Generate system matrices
@@ -170,8 +174,9 @@ def run_experiment():
                         W_ks_random.insert(0, candidate_Wk_list[i])
 
                 # Parallel optimization runs
-                print(f"Running {len(skip_Wks)} trials in parallel...")
+                print(f"Running {len(skip_Wks)} trials in parallel")
                 time_start = time.time()
+                print(f"Using huber: {using_huber}, normalize_grad: {normalize_grad}")
                 results = Parallel(n_jobs=njobs)(
                     delayed(single_run)(
                         i_try, N, alpha, max_iter,
@@ -215,26 +220,32 @@ def run_experiment():
                 print(f"Minimum error in candidates = {np.min(candidate_err_list)}")
                 idx_min_err = np.argmin(candidate_err_list)
                 print(f"   => err={candidate_err_list[idx_min_err]}, cost={candidate_cost_list[idx_min_err]}, idx={idx_min_err}")
+                # number of iterations used
+                print(f"Number of iterations used: {len(cost_traces_all[idx_min_err])}")
                 print(f"Cost for V_true = {cost_true}")
                 print(f"Number of candidates = {len(candidate_Wk_list)}")
 
                 # Check for improvement
-                if (best_cost - best_cost_new)/best_cost > 1e-3:
+                if (best_cost - best_cost_new)> 1e-4:
                     print("Better solution found")
                     best_cost = best_cost_new
                     max_counter = 0
                     W_k_trace.append(candidate_Wk_list[0])
+                    best_err = best_err_new
                 else:
                     max_counter += 1
 
                 # Adaptive parameter adjustment
-                # if candidate_err_list[0] < 5e-2 and max_counter >= 5:
+                # if candidate_err_list[0] < 1e-2 and max_counter >= 10:
                 #     print("Error is small, not using huber.")
                 #     using_huber = False
-                # if candidate_err_list[0] < 1e-5 and max_counter >= 10:
+                # if candidate_err_list[0] < 1e-6 and max_counter >= 15:
                 #     print("Error is very small, skip the loop.")
                 #     using_huber = False
                 #     break
+                # if max_counter >= 10:
+                #     print("For max_counter >= 10, not using huber.")
+                #     using_huber = False
                 if max_counter >= 30:
                     print("For max_counter >= 30, not using huber.")
                     using_huber = False
@@ -247,10 +258,15 @@ def run_experiment():
                     # exit and print
                     print("Long time no improvement, exiting.")
                     break
+                # Reset if stuck
+                # if max_counter >= 30:
+                #     # exit and print
+                #     print("Long time no improvement, exiting.")
+                #     break
                 
                 # Check for special case
                 if best_cost_new < cost_true:
-                    print("Current cost is less than true cost, break.")
+                    print("Current cost is less than true cost")
                     if_special_graph = True
                     # break
                 print(f"max counter = {max_counter}")
@@ -283,6 +299,7 @@ def run_experiment():
                 W_k_trace=W_k_trace,
                 all_outer_loop_data=all_outer_loop_data,
                 best_cost=best_cost,
+                nse = best_err,
             )
 
             with open(save_name, 'wb') as f:

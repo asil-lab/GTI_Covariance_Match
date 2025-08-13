@@ -64,12 +64,11 @@ def run_experiment():
 
     DATA_DIR = Path(f"data/{experiment_name}")
     out_dir = Path(f"results/{experiment_name}/{method}")
-    
+    out_dir.mkdir(parents=True, exist_ok=True)
     # Select which graph sizes to run
     run_graph_Ns = [20, 40, 60, 80, 100]
     # run_graph_Ns = [100]
     
-
     for graph_i in range(num_graph_per_example):
         
         for idx, (N, M) in enumerate(zip(Ns, Ms)):
@@ -110,10 +109,11 @@ def run_experiment():
                 # except FileNotFoundError:
                 #     print(f"Warning: Could not find {data_file}, generating new graph")
                 #     # Fallback to original generation if file not found
+                #     S, _G = gen_dg(N, M, mode='DG_real')
+                #     S = np.array(S, dtype=float)
                 S, _G = gen_dg(N, M, mode='DG_real')
-                S = np.array(S, dtype=float)
+                S = np.array(S, dtype=float)            
             
-              
             I = np.eye(N)
 
             # Generate system matrices
@@ -229,11 +229,12 @@ def run_experiment():
                 print(f"Number of candidates = {len(candidate_Wk_list)}")
 
                 # Check for improvement
-                if (best_cost - best_cost_new)/best_cost > 1e-3:
+                if (best_cost - best_cost_new)> 1e-4:
                     print("Better solution found")
                     best_cost = best_cost_new
                     max_counter = 0
                     W_k_trace.append(candidate_Wk_list[0])
+                    best_err = best_err_new
                 else:
                     max_counter += 1
 
@@ -301,6 +302,7 @@ def run_experiment():
                 W_k_trace=W_k_trace,
                 all_outer_loop_data=all_outer_loop_data,
                 best_cost=best_cost,
+                nse = best_err,
             )
 
             with open(save_name, 'wb') as f:

@@ -12,6 +12,7 @@ This repository contains the implementation of Graph Topology Identification Bas
 - [ ] run all code
 - [x] document general case
 - [ ] code real data
+- [ ] put a bit experiment figure
 
 
 

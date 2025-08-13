@@ -5,3 +5,16 @@ env.ipynb
 env_test.ipynb
 # data file
 data/
+# results file
+results/
+# plot file haven't finished
+plot_exp.ipynb
+# main_test.ipynb
+main_test.ipynb
+# archive folder
+old
+# and cache file of python
+*.pyc
+__pycache__/
+# shell files for run code
+*.sh
