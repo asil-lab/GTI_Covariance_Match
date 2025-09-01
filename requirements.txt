@@ -7,3 +7,5 @@ scipy
 PySCIPOpt
 mosek
 igraph
+pygsp
+tqdm

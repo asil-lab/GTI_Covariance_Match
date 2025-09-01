@@ -7,7 +7,7 @@ import time
 import multiprocessing
 
 cpu_threads = multiprocessing.cpu_count()
-
+cpu_threads = np.maximum(cpu_threads, 64) 
 # Global constant for Huber loss threshold
 DELTA = 2e-2
 
@@ -135,7 +135,38 @@ def top_distinct_unitary(W_ks_final, costs):
     candidates_idx = []
     for i in inds:
         # if dist_unitary(W_ks_final[i], candidates) > 1:
-        if dist_unitary(W_ks_final[i], candidates) > 0.3:
+        if dist_unitary(W_ks_final[i], candidates) > 0.5:
+        # if True:
+            candidates.append(W_ks_final[i])
+            candidates_idx.append(i)
+        # if len(candidates) >= 100:
+        if len(candidates) >= cpu_threads:
+            break
+    
+    return candidates_idx
+
+def top_distinct_unitary(W_ks_final, costs, phase = 'search'):
+    inds = np.argsort(costs)
+    # inds = inds[:50]
+
+    def dist_unitary(U, U_list):
+        if len(U_list) == 0:
+            return 999
+        dists = []
+        for U_i in U_list:
+            dists.append(np.linalg.norm(U_i-U, 'fro')**2)
+        return np.min(dists)
+
+    candidates = []
+    candidates_idx = []
+    if phase == 'search':
+        th = 0.5
+    if phase == 'final':
+        th = 0.01
+    for i in inds:
+        # if dist_unitary(W_ks_final[i], candidates) > 1:
+
+        if dist_unitary(W_ks_final[i], candidates) > th:
         # if True:
             candidates.append(W_ks_final[i])
             candidates_idx.append(i)
@@ -192,7 +223,7 @@ def single_run(i_try, N, alpha, max_iter, P1, P2, S, I, V_true,
     
     if skip_Wk:
         patience = 50
-        mu = 0.1e-2
+        mu = 1e-3
         last_scale = 1/5
         delta = 1e-7
     

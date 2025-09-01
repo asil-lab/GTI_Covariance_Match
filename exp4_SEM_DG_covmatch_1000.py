@@ -21,7 +21,7 @@ from pathlib import Path
 import multiprocessing
 
 cpu_threads = multiprocessing.cpu_count()
-
+cpu_threads = np.maximum(cpu_threads, 64) 
 def gen_dg(N, M, mode='DG_real'):
     """Generate directed graph."""
     G = gen_random_graph(N, M, mode=mode)
@@ -41,11 +41,11 @@ def run_experiment():
     infiniteT = False
     
     # Optimization hyperparameters
-    alpha = 1e-1
+    alpha = 1e-2
     num_outer_loops_list = [40, 40, 40, 40, 50, 80, 80, 80, 80]
     num_outer_loops_list = [200] * 10  # For testing purposes, use fewer outer loops
     max_tries = cpu_threads
-    start_tries = cpu_threads
+    start_tries = cpu_threads*4
     max_iter = int(1e4)
     step_log = 10
     njobs = -1
@@ -54,13 +54,12 @@ def run_experiment():
     if_override = True
     regen_graphs = True
     regen_init_unitary = True
-    if_convergence_check = True
-    experiment_name = "dag_1000"
+    if_convergence_check = False
+    experiment_name = "DG_1000"
     method = 'CovMatch'
 
     DATA_DIR = Path(f"data/{experiment_name}")
     out_dir = Path(f"results/{experiment_name}/{method}")
-    os.makedirs(out_dir, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     # Select which graph sizes to run
     run_graph_Ns = [20, 40, 60, 80, 100]
@@ -83,6 +82,7 @@ def run_experiment():
             using_huber = True
             normalize_grad = True
             if_special_graph = False
+            phase = 'search'
             
             # if if_override is False:
             #     existing_files = os.listdir(out_dir)
@@ -207,7 +207,7 @@ def run_experiment():
                     err_traces_all.append(err_trace_i)
 
                 # Select distinct candidates
-                top_idx = top_distinct_unitary(W_ks_final, costs)
+                top_idx = top_distinct_unitary(W_ks_final, costs, phase=phase)
                 candidate_Wk_list = [W_ks_final[i] for i in top_idx]
                 candidate_cost_list = [costs[i] for i in top_idx]
                 candidate_err_list = [errors[i] for i in top_idx]
@@ -249,8 +249,10 @@ def run_experiment():
                 if max_counter >= 30:
                     print("For max_counter >= 30, not using huber.")
                     using_huber = False
+                    phase = 'final'
                 if outer_i >= num_outer_loops//2:
                     using_huber = False
+                    phase = 'final'
                     print("huber is not used after half of the outer loops.")
                 
                 # Reset if stuck

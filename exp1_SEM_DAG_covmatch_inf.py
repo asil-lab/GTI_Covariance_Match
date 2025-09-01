@@ -17,6 +17,7 @@ from pathlib import Path
 import multiprocessing
 
 cpu_threads = multiprocessing.cpu_count()
+cpu_threads = np.maximum(cpu_threads, 64) 
 print(f"Number of CPU threads: {cpu_threads}")
 
 
@@ -45,7 +46,7 @@ def run_experiment():
     # num_outer_loops_list = [1] * 10  # For testing purposes, use fewer outer loops
 
     max_tries = cpu_threads
-    start_tries = cpu_threads
+    start_tries = cpu_threads*4
     max_iter = int(1e4)
     step_log = 10
     njobs = -1
@@ -71,7 +72,7 @@ def run_experiment():
     for graph_i in range(num_graph_per_example):
         
         for idx, (N, M) in enumerate(zip(Ns, Ms)):
-
+            
             if N not in run_graph_Ns:
                 continue
             
@@ -85,7 +86,7 @@ def run_experiment():
             using_huber = True
             normalize_grad = True
             if_special_graph = False
-            
+            phase = 'search'
             # if if_override is False:
             #     existing_files = os.listdir(out_dir)
             #     i_largest = max(
@@ -177,7 +178,7 @@ def run_experiment():
                 # Parallel optimization runs
                 print(f"Running {len(skip_Wks)} trials in parallel")
                 time_start = time.time()
-                print(f"Using huber: {using_huber}, normalize_grad: {normalize_grad}")
+                print(f"Using huber: {using_huber}, normalize_grad: {normalize_grad}, phase: {phase}")
                 results = Parallel(n_jobs=njobs)(
                     delayed(single_run)(
                         i_try, N, alpha, max_iter,
@@ -208,7 +209,7 @@ def run_experiment():
                     err_traces_all.append(err_trace_i)
 
                 # Select distinct candidates
-                top_idx = top_distinct_unitary(W_ks_final, costs)
+                top_idx = top_distinct_unitary(W_ks_final, costs, phase = phase)
                 candidate_Wk_list = [W_ks_final[i] for i in top_idx]
                 candidate_cost_list = [costs[i] for i in top_idx]
                 candidate_err_list = [errors[i] for i in top_idx]
@@ -250,8 +251,10 @@ def run_experiment():
                 if max_counter >= 30:
                     print("For max_counter >= 30, not using huber.")
                     using_huber = False
+                    phase = 'final'
                 if outer_i >= num_outer_loops//2:
                     using_huber = False
+                    phase = 'final'
                     print("huber is not used after half of the outer loops.")
                 
                 # Reset if stuck

@@ -324,7 +324,7 @@ def test_with_config(config_file, data_dir, out_dir):
 def main():
     # ------------- Configuration ----------
     experiment_name = 'dag_inf'
-    METHOD = 'notears_linear_individual' 
+    METHOD = 'notears_linear' 
     DATA_DIR = Path(f"data/{experiment_name}")
     OUT_DIR = Path(f"results/{experiment_name}/{METHOD}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
