@@ -2,20 +2,6 @@
 
 This repository contains the implementation of Graph Topology Identification Based on Covariance Matching
 
-
-
-## 	TBD
-
-- [x] env setup
-- [x] code for general case
-- [ ] citation of other code repo
-- [ ] run all code
-- [x] document general case
-- [ ] code real data
-- [ ] put a bit experiment figure
-
-
-
 ## Quick Start
 
 To quickly familiarize yourself with our approach, please refer to the following notebook:
